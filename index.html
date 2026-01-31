@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Calculadora Elétrica Profissional - FLOSTWERK</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #0b1320;
+  color: #fff;
+  padding: 20px;
+}
+.container {
+  max-width: 900px;
+  margin: auto;
+  background: #111c2e;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 0 15px rgba(0,0,0,0.5);
+}
+h1 {
+  text-align: center;
+  color: #00c2ff;
+}
+h2 {
+  margin-top: 20px;
+  color: #00ffa6;
+}
+label {
+  display: block;
+  margin-top: 10px;
+}
+input, select, button {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  border-radius: 5px;
+  border: none;
+}
+button {
+  margin-top: 15px;
+  background: #00c2ff;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+}
+button:hover {
+  background: #00ffa6;
+}
+.resultado {
+  margin-top: 15px;
+  background: #0b223a;
+  padding: 10px;
+  border-radius: 5px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+table, th, td {
+  border: 1px solid #444;
+}
+th, td {
+  padding: 6px;
+  text-align: center;
+}
+footer {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 12px;
+  color: #aaa;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>⚡ Calculadora Elétrica Profissional - FLOSTWERK</h1>
+
+<h2>1) Dados da Instalação</h2>
+<label>Tipo de sistema:</label>
+<select id="sistema">
+  <option value="mono">Monofásico</option>
+  <option value="tri">Trifásico</option>
+</select>
+
+<label>Potência (W):</label>
+<input type="number" id="potencia" placeholder="Ex: 2000">
+
+<label>Tensão (V):</label>
+<input type="number" id="tensao" placeholder="127 ou 220">
+
+<label>Fator de potência (FP):</label>
+<input type="number" id="fp" value="0.92" step="0.01">
+
+<label>Comprimento do circuito (m):</label>
+<input type="number" id="comprimento" placeholder="Ex: 30">
+
+<label>Queda de tensão допустável (%):</label>
+<input type="number" id="queda" value="4">
+
+<button onclick="calcular()">Calcular</button>
+
+<div class="resultado" id="resultado"></div>
+
+<h2>2) Consumo de Aparelhos Residenciais (média)</h2>
+<table>
+<tr><th>Aparelho</th><th>Potência (W)</th></tr>
+<tr><td>TV LED</td><td>100</td></tr>
+<tr><td>Geladeira</td><td>200</td></tr>
+<tr><td>Micro-ondas</td><td>1400</td></tr>
+<tr><td>Ar-condicionado 9000 BTU</td><td>900</td></tr>
+<tr><td>Chuveiro elétrico</td><td>5500</td></tr>
+<tr><td>Computador</td><td>350</td></tr>
+<tr><td>Lâmpada LED</td><td>12</td></tr>
+<tr><td>Ferro elétrico</td><td>1200</td></tr>
+<tr><td>Máquina de lavar</td><td>1000</td></tr>
+</table>
+
+<footer>
+Desenvolvido por FLOSTWERK - Calculadora Elétrica Profissional
+</footer>
+</div>
+
+<script>
+function calcular() {
+  let sistema = document.getElementById("sistema").value;
+  let P = parseFloat(document.getElementById("potencia").value);
+  let V = parseFloat(document.getElementById("tensao").value);
+  let fp = parseFloat(document.getElementById("fp").value);
+  let L = parseFloat(document.getElementById("comprimento").value);
+  let quedaPerc = parseFloat(document.getElementById("queda").value);
+
+  if (!P || !V || !fp) {
+    alert("Preencha os campos principais!");
+    return;
+  }
+
+  let I;
+  if (sistema === "mono") {
+    I = P / (V * fp);
+  } else {
+    I = P / (Math.sqrt(3) * V * fp);
+  }
+
+  // Disjuntor recomendado (25% margem)
+  let disjuntor = I * 1.25;
+
+  // Bitola aproximada (tabela simplificada)
+  let bitola;
+  if (I <= 10) bitola = 1.5;
+  else if (I <= 16) bitola = 2.5;
+  else if (I <= 25) bitola = 4;
+  else if (I <= 32) bitola = 6;
+  else if (I <= 40) bitola = 10;
+  else if (I <= 63) bitola = 16;
+  else bitola = 25;
+
+  // Queda de tensão (simplificada)
+  let resistividade = 0.0175; // cobre
+  let S = bitola;
+  let quedaV = (2 * resistividade * L * I) / S;
+  let quedaPercentual = (quedaV / V) * 100;
+
+  let consumoHora = P / 1000; // kWh
+
+  document.getElementById("resultado").innerHTML = `
+    <b>Corrente:</b> ${I.toFixed(2)} A<br>
+    <b>Disjuntor recomendado:</b> ${disjuntor.toFixed(1)} A → padrão comercial: ${Math.ceil(disjuntor/5)*5} A<br>
+    <b>Bitola mínima do cabo:</b> ${bitola} mm²<br>
+    <b>Queda de tensão real:</b> ${quedaPercentual.toFixed(2)} %<br>
+    <b>Consumo por hora:</b> ${consumoHora.toFixed(2)} kWh<br>
+    <b>Status da queda de tensão:</b> ${quedaPercentual <= quedaPerc ? "✅ Dentro do limite" : "⚠️ Acima do limite"}
+  `;
+}
+</script>
+</body>
+</html>
